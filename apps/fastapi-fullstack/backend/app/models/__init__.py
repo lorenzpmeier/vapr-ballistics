@@ -10,16 +10,16 @@ class DragModelEnum(str, Enum):
 
 class WeaponData(BaseModel):
     sight_height: float = Field(
-        default=2.0,
-        ge=0.1,
-        le=10.0,
-        description="Sight height in inches"
+        default=5.0,
+        ge=0.5,
+        le=25.0,
+        description="Sight height in centimetres"
     )
     twist: Optional[float] = Field(
         default=None,
         ge=1.0,
         le=50.0,
-        description="Barrel twist rate in inches"
+        description="Barrel twist rate in inches per turn"
     )
 
 
@@ -34,9 +34,9 @@ class AmmoData(BaseModel):
         description="Drag model type"
     )
     muzzle_velocity: float = Field(
-        ge=500,
-        le=5000,
-        description="Muzzle velocity in fps"
+        ge=150,
+        le=1524,
+        description="Muzzle velocity in m/s"
     )
     bullet_weight: Optional[float] = Field(
         default=None,
@@ -54,16 +54,16 @@ class AmmoData(BaseModel):
 
 class AtmosphericData(BaseModel):
     temperature: float = Field(
-        default=59.0,
-        ge=-50,
-        le=150,
-        description="Temperature in Fahrenheit"
+        default=15.0,
+        ge=-45.0,
+        le=65.0,
+        description="Temperature in Celsius"
     )
     pressure: float = Field(
-        default=29.92,
-        ge=20.0,
-        le=35.0,
-        description="Barometric pressure in inHg"
+        default=1013.25,
+        ge=680.0,
+        le=1085.0,
+        description="Barometric pressure in hPa"
     )
     humidity: float = Field(
         default=0.5,
@@ -74,8 +74,8 @@ class AtmosphericData(BaseModel):
     altitude: float = Field(
         default=0.0,
         ge=0.0,
-        le=20000,
-        description="Altitude in feet"
+        le=6100.0,
+        description="Altitude in metres"
     )
 
 
@@ -83,14 +83,14 @@ class WindData(BaseModel):
     speed: float = Field(
         default=0.0,
         ge=0.0,
-        le=100.0,
-        description="Wind speed in mph"
+        le=160.0,
+        description="Wind speed in km/h"
     )
     direction: float = Field(
-        default=3.0,
-        ge=1.0,
-        le=12.0,
-        description="Wind direction in o'clock position"
+        default=90.0,
+        ge=0.0,
+        le=360.0,
+        description="Wind direction in degrees (0/360 = headwind, 90 = full-value right)"
     )
 
 
@@ -100,22 +100,22 @@ class CalculationRequest(BaseModel):
     atmosphere: AtmosphericData
     wind: WindData
     zero_distance: float = Field(
-        default=100.0,
+        default=200.0,
         ge=25.0,
         le=500.0,
-        description="Zero distance in yards"
+        description="Zero distance in metres"
     )
     max_range: float = Field(
         default=1000.0,
         ge=100.0,
         le=3000.0,
-        description="Maximum range in yards"
+        description="Maximum range in metres"
     )
     step_size: float = Field(
-        default=25.0,
+        default=100.0,
         ge=1.0,
         le=100.0,
-        description="Step size in yards"
+        description="Step size in metres"
     )
 
     @validator('max_range')
@@ -126,11 +126,11 @@ class CalculationRequest(BaseModel):
 
 
 class TrajectoryPoint(BaseModel):
-    distance: float = Field(description="Distance in yards")
-    drop: float = Field(description="Drop in inches")
-    windage: float = Field(description="Windage in inches")
-    velocity: float = Field(description="Velocity in fps")
-    energy: float = Field(description="Energy in foot-pounds")
+    distance: float = Field(description="Distance in metres")
+    drop: float = Field(description="Drop in centimetres")
+    windage: float = Field(description="Windage in centimetres")
+    velocity: float = Field(description="Velocity in m/s")
+    energy: float = Field(description="Energy in Joules")
     time: float = Field(description="Time of flight in seconds")
     drop_adjustment: float = Field(description="Drop adjustment in Mil")
     windage_adjustment: float = Field(description="Windage adjustment in Mil")

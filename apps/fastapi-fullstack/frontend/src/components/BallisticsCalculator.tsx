@@ -45,44 +45,44 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import { toast } from "sonner";
 
-// Validation schema
+// Validation schema — all units are metric
 const formSchema = z.object({
   weapon: z.object({
-    sight_height: z.number().min(0.1).max(10.0),
-    twist: z.number().min(1.0).max(50.0).optional(),
+    sight_height: z.number().min(0.5).max(25.0),   // cm
+    twist: z.number().min(1.0).max(50.0).optional(), // inches/turn — unchanged
   }),
   ammo: z.object({
     bc: z.number().min(0.1).max(2.0),
     drag_model: z.enum(["G1", "G7"]),
-    muzzle_velocity: z.number().min(500).max(5000),
-    bullet_weight: z.number().min(20).max(1000).optional(),
+    muzzle_velocity: z.number().min(150).max(1524),  // m/s
+    bullet_weight: z.number().min(20).max(1000).optional(), // grains — unchanged
   }),
   atmosphere: z.object({
-    temperature: z.number().min(-50).max(150),
-    pressure: z.number().min(20.0).max(35.0),
+    temperature: z.number().min(-45).max(65),   // °C
+    pressure: z.number().min(680.0).max(1085.0), // hPa
     humidity: z.number().min(0.0).max(1.0),
-    altitude: z.number().min(0.0).max(20000),
+    altitude: z.number().min(0.0).max(6100.0),  // m
   }),
   wind: z.object({
-    speed: z.number().min(0.0).max(100.0),
-    direction: z.number().min(1.0).max(12.0),
+    speed: z.number().min(0.0).max(160.0),       // km/h
+    direction: z.number().min(0.0).max(360.0),  // degrees
   }),
-  zero_distance: z.number().min(25.0).max(500.0),
-  max_range: z.number().min(100.0).max(3000.0),
-  step_size: z.number().min(1.0).max(100.0),
+  zero_distance: z.number().min(25.0).max(500.0),  // m
+  max_range: z.number().min(100.0).max(3000.0),    // m
+  step_size: z.number().min(1.0).max(100.0),       // m
 });
 
 type FormData = z.infer<typeof formSchema>;
 
 interface TrajectoryPoint {
-  distance: number;
-  drop: number;
-  windage: number;
-  velocity: number;
-  energy: number;
-  time: number;
-  drop_adjustment: number;
-  windage_adjustment: number;
+  distance: number;   // m
+  drop: number;       // cm
+  windage: number;    // cm
+  velocity: number;   // m/s
+  energy: number;     // J
+  time: number;       // s
+  drop_adjustment: number;     // Mil
+  windage_adjustment: number;  // Mil
 }
 
 interface CalculationResponse {
@@ -103,28 +103,28 @@ export default function BallisticsCalculator() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       weapon: {
-        sight_height: 2.0,
-        twist: 8.0,
+        sight_height: 5.0,   // cm
+        twist: 8.0,          // inches/turn
       },
       ammo: {
-        bc: 0.326,
+        bc: 0.310,
         drag_model: "G7",
-        muzzle_velocity: 2750,
+        muzzle_velocity: 825,  // m/s ≈ 2707 fps
         bullet_weight: 140,
       },
       atmosphere: {
-        temperature: 88,
-        pressure: 29.92,
-        humidity: 0.7,
-        altitude: 0,
+        temperature: 15,      // °C (standard atmosphere)
+        pressure: 1013.25,    // hPa (standard sea level)
+        humidity: 0.5,
+        altitude: 0,          // m
       },
       wind: {
-        speed: 5,
-        direction: 3,
+        speed: 16,            // km/h ≈ 10 mph
+        direction: 90,        // degrees — full-value right
       },
-      zero_distance: 100,
-      max_range: 1000,
-      step_size: 100,
+      zero_distance: 200,     // m
+      max_range: 1000,        // m
+      step_size: 100,         // m
     },
   });
 
@@ -149,7 +149,6 @@ export default function BallisticsCalculator() {
       const result: CalculationResponse = await response.json();
       setResults(result);
 
-      // Show success toast notification
       toast.success("Calculation complete - Please open the Data tab to view results");
     } catch (err) {
       setError(err instanceof Error ? err.message : "An unexpected error occurred");
@@ -160,7 +159,6 @@ export default function BallisticsCalculator() {
 
   const formatChartData = () => {
     if (!results?.trajectory) return [];
-
     return results.trajectory.map((point) => ({
       distance: point.distance,
       drop: point.drop_adjustment,
@@ -203,6 +201,7 @@ export default function BallisticsCalculator() {
           <TabsContent value="inputs" className="space-y-6">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+
                 {/* Weapon Configuration */}
                 <Card>
                   <CardHeader>
@@ -218,7 +217,7 @@ export default function BallisticsCalculator() {
                       name="weapon.sight_height"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Sight Height (inches)</FormLabel>
+                          <FormLabel>Sight Height (cm)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -236,7 +235,7 @@ export default function BallisticsCalculator() {
                       name="weapon.twist"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Barrel Twist (inches)</FormLabel>
+                          <FormLabel>Barrel Twist (inches/turn)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -308,7 +307,7 @@ export default function BallisticsCalculator() {
                       name="ammo.muzzle_velocity"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Muzzle Velocity (fps)</FormLabel>
+                          <FormLabel>Muzzle Velocity (m/s)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -359,7 +358,7 @@ export default function BallisticsCalculator() {
                       name="atmosphere.temperature"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Temperature (°F)</FormLabel>
+                          <FormLabel>Temperature (°C)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -377,11 +376,11 @@ export default function BallisticsCalculator() {
                       name="atmosphere.pressure"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Barometric Pressure (inHg)</FormLabel>
+                          <FormLabel>Barometric Pressure (hPa)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
-                              step="0.01"
+                              step="0.5"
                               {...field}
                               onChange={(e) => field.onChange(parseFloat(e.target.value))}
                             />
@@ -395,7 +394,7 @@ export default function BallisticsCalculator() {
                       name="atmosphere.humidity"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Humidity (0-1)</FormLabel>
+                          <FormLabel>Humidity (0–1)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -413,7 +412,7 @@ export default function BallisticsCalculator() {
                       name="atmosphere.altitude"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Altitude (feet)</FormLabel>
+                          <FormLabel>Altitude (m)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -444,7 +443,7 @@ export default function BallisticsCalculator() {
                       name="wind.speed"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Wind Speed (mph)</FormLabel>
+                          <FormLabel>Wind Speed (km/h)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -462,11 +461,11 @@ export default function BallisticsCalculator() {
                       name="wind.direction"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Wind Direction (o&apos;clock)</FormLabel>
+                          <FormLabel>Wind Direction (°, 0/360 = headwind, 90 = right)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
-                              step="0.5"
+                              step="5"
                               {...field}
                               onChange={(e) => field.onChange(parseFloat(e.target.value))}
                             />
@@ -493,7 +492,7 @@ export default function BallisticsCalculator() {
                       name="zero_distance"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Zero Distance (yards)</FormLabel>
+                          <FormLabel>Zero Distance (m)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -511,7 +510,7 @@ export default function BallisticsCalculator() {
                       name="max_range"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Maximum Range (yards)</FormLabel>
+                          <FormLabel>Maximum Range (m)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -529,11 +528,11 @@ export default function BallisticsCalculator() {
                       name="step_size"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Step Size (yards)</FormLabel>
+                          <FormLabel>Step Size (m)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
-                              step="5"
+                              step="25"
                               {...field}
                               onChange={(e) => field.onChange(parseFloat(e.target.value))}
                             />
@@ -622,7 +621,7 @@ export default function BallisticsCalculator() {
                         <XAxis
                           dataKey="distance"
                           label={{
-                            value: "Distance (yards)",
+                            value: "Distance (m)",
                             position: "insideBottom",
                             offset: -15,
                           }}
@@ -671,25 +670,25 @@ export default function BallisticsCalculator() {
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Distance</TableHead>
+                            <TableHead>Distance (m)</TableHead>
                             <TableHead>Drop (mils)</TableHead>
                             <TableHead>Windage (mils)</TableHead>
-                            <TableHead>Velocity</TableHead>
-                            <TableHead>Energy</TableHead>
-                            <TableHead>Time</TableHead>
+                            <TableHead>Velocity (m/s)</TableHead>
+                            <TableHead>Energy (J)</TableHead>
+                            <TableHead>Time (s)</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {results.trajectory.map((point, index) => (
                             <TableRow key={index}>
                               <TableCell className="font-medium">
-                                {point.distance.toFixed(0)} yd
+                                {point.distance.toFixed(0)}
                               </TableCell>
-                              <TableCell>{point.drop_adjustment.toFixed(2)} mils</TableCell>
-                              <TableCell>{point.windage_adjustment.toFixed(2)} mils</TableCell>
-                              <TableCell>{point.velocity.toFixed(0)} fps</TableCell>
-                              <TableCell>{point.energy.toFixed(0)} ft-lb</TableCell>
-                              <TableCell>{point.time.toFixed(3)} s</TableCell>
+                              <TableCell>{point.drop_adjustment.toFixed(2)}</TableCell>
+                              <TableCell>{point.windage_adjustment.toFixed(2)}</TableCell>
+                              <TableCell>{point.velocity.toFixed(0)}</TableCell>
+                              <TableCell>{point.energy.toFixed(0)}</TableCell>
+                              <TableCell>{point.time.toFixed(3)}</TableCell>
                             </TableRow>
                           ))}
                         </TableBody>

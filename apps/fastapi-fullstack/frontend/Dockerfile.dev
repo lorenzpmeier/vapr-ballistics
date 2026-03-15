@@ -1,15 +1,25 @@
-FROM node:18-alpine
+# Development image — source is bind-mounted via compose.dev.yaml so edits
+# are reflected immediately without rebuilding the image.
+FROM node:22-alpine
+RUN corepack enable
 
 WORKDIR /app
 
-# Install dependencies
-COPY package.json package-lock.json* ./
-RUN npm ci
+# Same workspace-aware install as the production builder stage.
+# See the production Dockerfile for detailed rationale on each decision.
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY apps/fastapi-fullstack/frontend/package.json \
+     ./apps/fastapi-fullstack/frontend/package.json
 
-# Copy source code
-COPY . .
+RUN echo "node-linker=hoisted" >> .npmrc && \
+    pnpm install --frozen-lockfile
+
+# Copy source for standalone use; in compose.dev.yaml this is shadowed by the
+# bind-mount volume so live edits are picked up without image rebuilds.
+COPY apps/fastapi-fullstack/frontend/ ./apps/fastapi-fullstack/frontend/
+
+WORKDIR /app/apps/fastapi-fullstack/frontend
 
 EXPOSE 3000
 
-# Development command
-CMD ["npm", "run", "dev"]
+CMD ["pnpm", "run", "dev"]

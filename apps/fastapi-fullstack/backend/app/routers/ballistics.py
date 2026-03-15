@@ -37,18 +37,18 @@ async def calculate_trajectory(
     """Calculate ballistic trajectory."""
     try:
         # Validate ranges
-        if request.max_range > settings.MAX_RANGE_YARDS:
+        if request.max_range > settings.MAX_RANGE_METERS:
             raise HTTPException(
                 status_code=400,
                 detail=f"Maximum range cannot exceed "
-                       f"{settings.MAX_RANGE_YARDS} yards"
+                       f"{settings.MAX_RANGE_METERS} metres"
             )
 
         if request.step_size > settings.MAX_STEP_SIZE:
             raise HTTPException(
                 status_code=400,
                 detail=f"Step size cannot exceed "
-                       f"{settings.MAX_STEP_SIZE} yards"
+                       f"{settings.MAX_STEP_SIZE} metres"
             )
 
         result = await ballistics_service.calculate_trajectory(request)

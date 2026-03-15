@@ -28,9 +28,9 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
     LOG_FORMAT: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 
-    # Ballistics calculation limits
-    MAX_RANGE_YARDS: float = 3000.0
-    MIN_RANGE_YARDS: float = 25.0
+    # Ballistics calculation limits (all distances in metres)
+    MAX_RANGE_METERS: float = 3000.0
+    MIN_RANGE_METERS: float = 25.0
     MAX_STEP_SIZE: float = 100.0
     MIN_STEP_SIZE: float = 1.0
 
